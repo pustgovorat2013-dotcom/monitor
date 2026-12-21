@@ -5,8 +5,9 @@ DIAG_ROUTER=$(ps -A 2>/dev/null | awk '/diag-router/{print $2; exit}')
 QMS=$(ps -A 2>/dev/null | awk '/vendor\.xiaomi\.modem\.qms@1\.0-service/{print $2; exit}')
 AVC_CNT=$(logcat -d 2>/dev/null | grep -ciE 'avc:.*(radio|qti|diag|oemhook|extphone|mhi|qrtr)' || echo 0)
 
-REG_EXCERPT=$(dumpsys telephony.registry 2>/dev/null | grep -oE '(CellIdentity(Lte|Nr|Wcdma|Gsm)|mPci|mPsc|mEarfcn|mNrarfcn|mUarfcn|mArfcn|mBandwidth|mChannelNumber|rssi|rsrp|rsrq|rssnr)=[^ ,}\]]+' | head -n 25 | tr '\n' ' ' | sed 's/"/\\"/g')
-RADIO_TAIL=$(logcat -b radio -d -t 10 2>/dev/null | tr '\n' ' ' | sed 's/"/\\"/g')
+REG_RAW=$(dumpsys telephony.registry 2>/dev/null)
+REG_EXCERPT=$(printf '%s\n' "$REG_RAW" | grep -oE '(mChannelNumber|mBandwidth|mOperatorAlphaShort|overrideNetwork|rssi|rsrp|rsrq|rssnr|cqiTableIndex|mRegistered)=[^ ,}\]]+' | head -n 30 | tr '\n' ' ' | sed 's/"/\\"/g')
+RADIO_TAIL=$(logcat -b radio -d -t 10 2>/dev/null | grep -oE '(overrideNetwork=[A-Z_]+|mChannelNumber=[0-9]+|mCellBandwidths=\[[^]]+\])' | tail -n 10 | tr '\n' ' ' | sed 's/"/\\"/g')
 
 cat <<EOF
 {
