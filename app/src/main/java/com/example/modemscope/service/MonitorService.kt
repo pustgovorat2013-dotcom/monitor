@@ -45,7 +45,7 @@ class MonitorService : Service() {
         NotificationCompat.Builder(this, "modem_scope")
             .setContentTitle("ModemScope Root")
             .setContentText(text)
-            .setSmallIcon(android.R.drawable.stat_sys_data_usb)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setOngoing(true)
             .build()
 
